@@ -1,6 +1,6 @@
 /* SS Local - Copyright (c) 2026 Serigne Saliou Mbacke Thiam (SSMT). Tous droits reserves. Voir LICENSE. */
 /* SS Local - fonctionnement hors ligne. Changer VERSION a chaque mise a jour de l'app. */
-const VERSION='sslocal-v14d';
+const VERSION='sslocal-v15';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/app-32.png','./icons/app-180.png','./icons/app-192.png','./icons/app-512.png','./icons/app-maskable-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(ASSETS))));
 self.addEventListener('activate',e=>e.waitUntil(

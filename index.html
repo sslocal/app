@@ -12,8 +12,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut">
 <title>SS Local</title>
-<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/app-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/app-180.png">
@@ -289,6 +289,17 @@ body.has-sheet #backdrop{opacity:1;pointer-events:auto}
 .oform-items{border:1px solid var(--line);border-radius:12px;padding:4px 12px}
 .oform-items:empty{display:none}
 #ordFormBadge:empty{display:none}
+.b-web{background:var(--pri-50);color:var(--pri)}
+.b-ready{background:#e0f2fe;color:#0369a1}
+.icw{position:relative}
+.nbadge{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--err);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
+@media(max-width:860px){nav button .nbadge{top:-2px;right:6px}}
+.web-opts{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;min-height:42px}
+.ord.refused{background:#fffafa}
+.grab{position:relative;cursor:grab}
+.grab::before{content:"";position:absolute;inset:-14px -70px -10px}
+.sheet.dragging .grab,#cartCard.dragging .grab{background:#b8bfcc}
+
 
 /* ---------- Bandeaux, notifications ---------- */
 .banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--pri-50);color:#33339a;border:1px solid var(--pri-100);padding:12px 16px;border-radius:12px;margin-bottom:16px;font-size:14px}
@@ -477,6 +488,16 @@ body.has-sheet #backdrop{opacity:1;pointer-events:auto}
   #printArea.noborder .label{border:none}
   @page{margin:8mm}
 }
+#mailBox{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;z-index:600;padding:16px}
+#mailBox .mbx{background:#fff;border-radius:18px;width:min(640px,100%);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 24px 48px -12px rgba(16,24,40,.3)}
+#mailBox .mbx-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #e6e8ee}
+#mailBox .mbx-b{overflow:auto;padding:12px 16px}
+#mailBox .mbx-m{border:1px solid #e6e8ee;border-radius:12px;margin-bottom:8px;padding:10px 12px}
+#mailBox summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none}
+#mailBox .mbx-s{font-weight:650}#mailBox .mbx-t{font-size:12.5px;color:#8b93a3}
+#mailBox pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:14px;margin:10px 0 0;color:#344054}
+#mailBox pre a{color:#5b5bd6;font-weight:600}
+
 </style>
 </head>
 <body>
@@ -492,6 +513,10 @@ body.has-sheet #backdrop{opacity:1;pointer-events:auto}
 <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></symbol>
 <symbol id="i-trash" viewBox="0.00 1.00 24 24"><path d="M3.5 6h17M9 6V4h6v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6"/></symbol>
 <symbol id="i-edit" viewBox="-0.25 -0.56 24 24"><path d="M12 20h8.5"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
 <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
@@ -533,7 +558,7 @@ body.has-sheet #backdrop{opacity:1;pointer-events:auto}
     <div class="nav-h"><div class="brand"><span class="logo"><svg class="i"><use href="#i-store"/></svg></span><span class="navShop">SS Local</span></div><button class="b ic" onclick="closeNav()" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>
     <button data-tab="caisse"><span class="icw"><svg class="i"><use href="#i-cart"/></svg></span><span class="lbl">Caisse</span></button>
     <button data-tab="produits"><span class="icw"><svg class="i"><use href="#i-box"/></svg></span><span class="lbl">Produits</span></button>
-    <button data-tab="commandes"><span class="icw"><svg class="i"><use href="#i-orders"/></svg></span><span class="lbl">Commandes</span></button>
+    <button data-tab="commandes"><span class="icw"><svg class="i"><use href="#i-orders"/></svg><span class="nbadge" id="webBadge" hidden></span></span><span class="lbl">Commandes</span></button>
     <button data-tab="ventes"><span class="icw"><svg class="i"><use href="#i-chart"/></svg></span><span class="lbl">Ventes</span></button>
     <button data-tab="etiquettes"><span class="icw"><svg class="i"><use href="#i-tag"/></svg></span><span class="lbl">Étiquettes</span></button>
     <button data-tab="params"><span class="icw"><svg class="i"><use href="#i-settings"/></svg></span><span class="lbl">Paramètres</span></button>
@@ -545,6 +570,8 @@ body.has-sheet #backdrop{opacity:1;pointer-events:auto}
 </header>
 <main>
 <div id="storeBanner" class="banner err" hidden><svg class="i"><use href="#i-alert"/></svg><span><b>Stockage bloqué :</b> le fichier est ouvert dans un aperçu. Téléchargez-le puis ouvrez-le avec Chrome ou Edge.</span></div>
+<div class="banner" id="testBanner" style="background:#fff4e0;border-color:#f5d08a;color:#7a4a02"><svg class="i"><use href="#i-alert"/></svg><span style="flex:1"><b>ADMIN – mode test local.</b> Données séparées de la vraie base. Ouvrez <b>SSLocal-CLIENT-TEST.html</b> dans le même navigateur pour passer des commandes.</span>
+  <button class="b sm" onclick="testSeed()">Produits d'exemple</button><button class="b sm" onclick="testMailbox()"><svg class="i"><use href="#i-mail"/></svg>Courriels envoyés</button><button class="b sm r" onclick="testWipe()">Tout réinitialiser</button></div>
 <div id="updBanner" class="banner" hidden><svg class="i"><use href="#i-sync"/></svg><span style="flex:1">Une nouvelle version de SS Local est disponible.</span><button class="b sm p" onclick="applyUpdate()">Mettre à jour</button></div>
 
 <!-- ================= CAISSE ================= -->
@@ -618,6 +645,7 @@ body.has-sheet #backdrop{opacity:1;pointer-events:auto}
         <div class="code-f"><input id="pCode" autocomplete="off" placeholder="Vide = généré automatiquement">
           <button class="b" onclick="$('#pCode').value=genCode()">Générer</button>
           <button class="b" id="camBtnProd" hidden onclick="openCam(c=>$('#pCode').value=c)" title="Scanner"><svg class="i"><use href="#i-camera"/></svg></button></div></div>
+        <label class="opt"><input type="checkbox" class="switch" id="pOnline" checked>Visible sur la boutique en ligne</label>
     </div>
     <div class="sheet-f"><button class="b" onclick="resetForm()">Annuler</button><button class="b p" onclick="saveProduct()">Enregistrer</button></div>
   </div>
@@ -657,7 +685,7 @@ body.has-sheet #backdrop{opacity:1;pointer-events:auto}
       <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="oSearch" placeholder="Rechercher un client"></div>
       <select id="oFilter" style="width:auto">
         <option value="open">En cours</option><option value="pending">En attente</option>
-        <option value="confirmed">Confirmées</option><option value="delivered">Livrées</option><option value="all">Toutes</option>
+        <option value="web">En ligne (en cours)</option><option value="confirmed">Confirmées</option><option value="ready">Prêtes pour ramassage</option><option value="delivered">Livrées</option><option value="refused">Refusées</option><option value="all">Toutes</option>
       </select>
     </div>
     <div id="ordList"></div>
@@ -725,6 +753,20 @@ body.has-sheet #backdrop{opacity:1;pointer-events:auto}
       <div class="row" style="gap:8px"><label class="b sm"><svg class="i s"><use href="#i-upload"/></svg>Choisir une image<input type="file" id="logoFile2" accept="image/*" hidden></label>
       <button class="b sm r" id="logoRm" onclick="setLogo(null)">Retirer</button></div></div>
     </div></div>
+  <div class="card" id="webCard"><div class="card-h"><h2>Boutique en ligne</h2><label class="opt"><input type="checkbox" class="switch" id="wOpen">Ouverte aux commandes</label></div>
+    <div class="grid2f">
+      <div class="field"><label>Réception</label><div class="web-opts"><label class="opt"><input type="checkbox" class="switch" id="wPickup">Ramassage</label><label class="opt"><input type="checkbox" class="switch" id="wDelivery">Livraison</label></div></div>
+      <div class="field"><label>Paiement</label><div class="web-opts"><label class="opt"><input type="checkbox" class="switch" id="wCash">À la réception</label><label class="opt"><input type="checkbox" class="switch" id="wInterac">Interac</label></div></div>
+    </div>
+    <div class="field" style="margin-top:14px"><label for="wPickupInfo">Lieu et heures de ramassage (dans le courriel « prête »)</label><input id="wPickupInfo" placeholder="Ex. 123 rue Principale, Longueuil · lun-ven 17 h à 20 h"></div>
+    <div class="field" style="margin-top:14px"><label for="wInteracInfo">Instructions Interac (envoyées au client à la confirmation)</label><input id="wInteracInfo" placeholder="Ex. virement à boutique@exemple.com, réponse : SSLOCAL"></div>
+    <div class="field" style="margin-top:14px"><label for="wMsg">Message affiché aux clients</label><input id="wMsg" placeholder="Ex. Livraison le samedi à Longueuil et Montréal"></div>
+    <div id="wKeyF" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line2)"><div class="mut" style="margin-bottom:10px">Connexion au relais Google (propre à cet appareil, jamais synchronisée)</div>
+      <div class="field"><label for="wUrl">Adresse du relais (se termine par /exec)</label><input id="wUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div class="field" style="margin-top:10px"><label for="wKey">Clé du relais (ADMIN_KEY)</label>
+      <div class="code-f"><input id="wKey" type="password" autocomplete="off" placeholder="Coller la clé ADMIN_KEY"><button class="b" onclick="saveRelayKey()">Tester et enregistrer</button></div></div></div>
+    <div class="row" style="margin-top:16px;align-items:center;justify-content:space-between"><span class="mut" id="wInfo"></span><button class="b p" onclick="saveWeb()"><svg class="i"><use href="#i-globe"/></svg>Enregistrer et publier</button></div>
+  </div>
   <div class="card" id="syncCard"><h2>Synchronisation Google Drive</h2>
     <p class="mut" id="syncInfo" style="margin:0 0 14px"></p>
     <div class="row" style="gap:8px">
@@ -777,19 +819,31 @@ body.has-sheet #backdrop{opacity:1;pointer-events:auto}
 <script>
 /* SS Local - Copyright (c) 2026 Serigne Saliou Mbacke Thiam (SSMT). Tous droits reserves. Voir LICENSE. */
 /* ===================== Donnees ===================== */
+/* ===================== CONFIGURATION =====================
+   MODE 'TEST' : base de test séparée, pas de connexion Google.
+   MODE 'PROD' : vraie base (mêmes noms que la v10 en production) + connexion Google.
+   RELAY_URL vide = relais simulé dans le navigateur ; rempli = relais Google en ligne. */
+const MODE='PROD';
+/* Adresse du relais : saisie dans Parametres > Boutique en ligne (gardee sur l'appareil). Valeur par defaut ci-dessous (facultative). */
+const RELAY_URL_DEFAULT='';
+const RELAY_URL=(()=>{try{return localStorage.getItem('SSL_RELAY_URL')||RELAY_URL_DEFAULT;}catch(e){return RELAY_URL_DEFAULT;}})();
+const DB_NAME_PROD='SSLocal';          /* DOIT être identique au nom utilisé par la v10 (voir étapes) */
+const BC_NAME_PROD='sslocal';          /* idem pour le canal entre onglets */
+const VERSION='v15';
+window.TEST_LOCAL=(MODE!=='PROD');
 const KEY='gestionBoutique_v1';
 const SCHEMA=8;
 /* v8 : stockage IndexedDB (grand espace) ; lecture unique de l'ancien localStorage v7 pour migration */
 const store={ok:false,idb:null,
-  open(){return new Promise(res=>{try{const rq=indexedDB.open('SSLocal',1);
+  open(){return new Promise(res=>{try{const rq=indexedDB.open(window.TEST_LOCAL?'SSLocal-TEST':DB_NAME_PROD,1);
     rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');
     rq.onsuccess=()=>{this.idb=rq.result;this.ok=true;res(true);};rq.onerror=()=>res(false);rq.onblocked=()=>res(false);}catch(e){res(false);}});},
   get(k){return new Promise(res=>{if(!this.ok)return res(null);try{const rq=this.idb.transaction('kv').objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result??null);rq.onerror=()=>res(null);}catch(e){res(null);}});},
   set(k,v){return new Promise((res,rej)=>{if(!this.ok)return res();try{const tx=this.idb.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=tx.onabort=()=>rej(tx.error);}catch(e){rej(e);}});},
-  legacy(){try{return window.localStorage.getItem(KEY);}catch(e){return null;}}
+  legacy(){if(window.TEST_LOCAL)return null;try{return localStorage.getItem(KEY);}catch(e){return null;}} /* TEST : ne lit jamais les vraies donnees */
 };
 let DEVICE='';
-const bc=('BroadcastChannel' in window)?new BroadcastChannel('sslocal'):null;
+const bc=('BroadcastChannel' in window)?new BroadcastChannel(window.TEST_LOCAL?'sslocal-test':BC_NAME_PROD):null;
 const $=s=>document.querySelector(s);
 /* v14 : icones */
 const ic=(n,c='')=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
@@ -827,7 +881,7 @@ function save(){
   if(!store.ok)return true;
   store.set(KEY,JSON.stringify(db)).then(()=>{if(saveErr){saveErr=false;toast('Enregistrement rétabli');}bc&&bc.postMessage('changed');})
     .catch(e=>{saveErr=true;alert("Erreur d'enregistrement : "+(e&&e.name||e)+"\nExportez une sauvegarde par précaution.");});
-  syDirty=true;syncSoon();
+  syDirty=true;syncSoon();webPublishSoon();
   return true;
 }
 /* Toute variation de stock passe ici : stock + journal date */
@@ -895,6 +949,7 @@ const imgTag=(p,cls='thumb')=>p.photo?`<img class="${cls}" src="${p.photo}" alt=
 function header(){
   $('#shopTitle').textContent=db.settings.shop;document.querySelector('.navShop').textContent=db.settings.shop;document.title=db.settings.shop+' – Gestion';
   const L=db.settings.logo,h=$('#hdrLogo');h.classList.toggle('has',!!L);h.innerHTML=L?`<img src="${L}" alt="logo">`:ic('store');
+  const nw=db.orders.filter(o=>o.webId&&o.status==='pending').length,wb=$('#webBadge');wb.hidden=!nw;wb.textContent=nw;
 }
 
 /* ===================== Caisse ===================== */
@@ -991,7 +1046,7 @@ function resizeImg(f,max,type,cb){
 $('#pPhoto').onchange=e=>{const f=e.target.files[0];if(f)resizeImg(f,320,'jpg',setFormPhoto);};
 function setFormPhoto(d){formPhoto=d;const im=$('#photoPrev');im.style.display=d?'block':'none';im.src=d||'';$('#rmPhoto').hidden=!d;if(!d)$('#pPhoto').value='';}
 $('#pCode').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});
-function resetForm(){['#pEditId','#pName','#pPrice','#pCode'].forEach(s=>$(s).value='');$('#pQty').value=0;setFormPhoto(null);$('#formTitle').textContent='Nouveau produit';closeSheet('prodSheet');}
+function resetForm(){['#pEditId','#pName','#pPrice','#pCode'].forEach(s=>$(s).value='');$('#pQty').value=0;$('#pOnline').checked=true;setFormPhoto(null);$('#formTitle').textContent='Nouveau produit';closeSheet('prodSheet');}
 function newProduct(){resetForm();openSheet('prodSheet');setTimeout(()=>{if(!TOUCH)$('#pName').focus();},250);}
 function saveProduct(){
   const id=$('#pEditId').value,name=$('#pName').value.trim(),price=toCents($('#pPrice').value),qty=parseInt($('#pQty').value,10);
@@ -1004,14 +1059,14 @@ function saveProduct(){
   const dup=db.products.find(p=>p.code===code&&p.id!==id);if(dup)return toast('Code déjà utilisé par « '+dup.name+' »','err');
   const dn=db.products.find(p=>p.name.toLowerCase()===name.toLowerCase()&&p.id!==id);
   if(dn&&!confirm('Un produit nommé « '+dn.name+' » existe déjà. Continuer ?'))return;
-  if(id){const p=getP(id);adj(p,qty-p.qty,'correction');Object.assign(p,{name,price,code,photo:formPhoto,updated:Date.now()});}
-  else{const p={id:uid(),name,price,qty:0,code,photo:formPhoto,created:Date.now(),updated:Date.now()};db.products.push(p);adj(p,qty,'creation');}
+  if(id){const p=getP(id);adj(p,qty-p.qty,'correction');Object.assign(p,{name,price,code,photo:formPhoto,online:$('#pOnline').checked,updated:Date.now()});}
+  else{const p={id:uid(),name,price,qty:0,code,photo:formPhoto,online:$('#pOnline').checked,created:Date.now(),updated:Date.now()};db.products.push(p);adj(p,qty,'creation');}
   if(!save())return;
   toast(id?'Produit modifié':'Produit créé');resetForm();renderProducts();
 }
 function editProduct(id){
   const p=getP(id);$('#pEditId').value=id;$('#pName').value=p.name;$('#pPrice').value=(p.price/100).toFixed(2).replace('.',',');
-  $('#pQty').value=p.qty;$('#pCode').value=p.code;setFormPhoto(p.photo);$('#formTitle').textContent='Modifier le produit';openSheet('prodSheet');
+  $('#pQty').value=p.qty;$('#pCode').value=p.code;$('#pOnline').checked=p.online!==false;setFormPhoto(p.photo);$('#formTitle').textContent='Modifier le produit';openSheet('prodSheet');
 }
 function addStock(id){
   const p=getP(id);const v=prompt(`Réception de stock pour « ${p.name} »\nStock actuel : ${p.qty}\nQuantité à AJOUTER (négatif pour retirer) :`,'');
@@ -1036,7 +1091,7 @@ function renderProducts(){
   const low=db.products.filter(p=>p.qty<=db.settings.lowStock).length;
   $('#prodCount').textContent=`${db.products.length} produit${db.products.length>1?'s':''}`+(low?` · ${low} en stock bas`:'');
   $('#prodBody').innerHTML=list.map(p=>{const s=st[p.id]||{qty:0,rev:0};return `<div class="pr">
-    <div class="c-img">${imgTag(p)}</div><div class="pn"><span>${esc(p.name)}</span><small>${money(p.price)} · ${s.qty} vendu${s.qty>1?'s':''} · ${money(s.rev)}</small></div>
+    <div class="c-img">${imgTag(p)}</div><div class="pn"><span>${esc(p.name)}${p.online===false?' <span class="badge b-del" title="Non visible sur la boutique en ligne">Masqué</span>':''}</span><small>${money(p.price)} · ${s.qty} vendu${s.qty>1?'s':''} · ${money(s.rev)}</small></div>
     <div class="n c-pr">${money(p.price)}</div><div class="n c-st">${stockBadge(p)}</div>
     <div class="n c-sold">${s.qty}</div><div class="n c-rev"><b>${money(s.rev)}</b></div>
     <div class="c-bc">${barcodeSVG(p.code,'bcprev')}</div>
@@ -1172,7 +1227,7 @@ function printLabels(){
 }
 
 /* ===================== Commandes ===================== */
-const ST={pending:['En attente','b-warn'],confirmed:['Confirmée','b-ok'],delivered:['Livrée','b-del']};
+const ST={pending:['En attente','b-warn'],confirmed:['Confirmée','b-ok'],ready:['Prête pour ramassage','b-ready'],delivered:['Livrée','b-del'],refused:['Refusée','b-err']};
 let oItems=[];
 function orderTotal(o){return o.items.reduce((a,i)=>a+i.price*i.qty,0);}
 function ordAddFromInput(){
@@ -1221,7 +1276,7 @@ function oS(i,v){v=parseInt(v,10);if(!v||v<1)oItems.splice(i,1);else oItems[i].q
 function resetOrderForm(){['#oEditId','#oClient','#oPhone','#oNote','#oProd'].forEach(s=>$(s).value='');oItems=[];
   $('#ordFormTitle').textContent='Nouvelle commande';$('#ordFormBadge').innerHTML='';$('#ordFormCard').classList.remove('editing');renderOItems();closeSheet('ordFormCard');}
 function newOrder(){resetOrderForm();openSheet('ordFormCard');setTimeout(()=>{if(!TOUCH)$('#oClient').focus();},250);}
-const MIC={check:'ok',trash:'err',truck:'ok',alert:'warn'};
+const MIC={check:'ok',trash:'err',truck:'ok',alert:'warn',ban:'err'};
 function appConfirm({icon='help',title,body,yes='Confirmer',yesCls='g'},cb){
   const m=$('#appModal');$('#amIcon').className='mic '+(MIC[icon]||'');$('#amIcon').innerHTML=ic(icon);$('#amTitle').textContent=title;$('#amBody').innerHTML=body;
   const y=$('#amYes');y.textContent=yes;y.className='b '+yesCls;m.style.display='flex';
@@ -1238,14 +1293,14 @@ function saveOrder(){
   if(!client)return toast('Le nom du client est obligatoire','err');
   if(!oItems.length)return toast('Ajoutez au moins un produit','err');
   const data={client,phone:$('#oPhone').value.trim(),note:$('#oNote').value.trim(),items:oItems.map(i=>({...i})),updated:Date.now()};
-  if(id){const o=db.orders.find(o=>o.id===id);if(!o||o.status==='delivered')return toast('Commande livrée : modification impossible','err');
-    if(o.status==='confirmed'){stockMove(o.items,+1);stockMove(data.items,-1);} /* ajuste le stock reserve */
-    Object.assign(o,data);}
+  if(id){const o=db.orders.find(o=>o.id===id);if(!o||o.status==='delivered'||o.status==='refused')return toast('Commande terminée : modification impossible','err');
+    if(reserved(o)){stockMove(o.items,+1);stockMove(data.items,-1);} /* ajuste le stock reserve */
+    Object.assign(o,data);if(o.webId)webNotify(o,'updated');}
   else db.orders.push({id:uid(),no:db.settings.nextOrder++,created:Date.now(),status:'pending',...data});
   if(!save())return;toast(id?'Commande modifiée':'Commande enregistrée');resetOrderForm();renderOrders();
 }
 function editOrder(id){
-  const o=db.orders.find(o=>o.id===id);if(!o||o.status==='delivered')return;
+  const o=db.orders.find(o=>o.id===id);if(!o||o.status==='delivered'||o.status==='refused')return;
   $('#oEditId').value=id;$('#oClient').value=o.client;$('#oPhone').value=o.phone||'';$('#oNote').value=o.note||'';
   oItems=o.items.map(i=>{const p=getP(i.pid);return {...i,name:p?p.name:i.name};});
   $('#ordFormTitle').textContent=`Commande #${o.no}`;$('#ordFormBadge').innerHTML=`<span class="badge ${ST[o.status][1]}">${ST[o.status][0]}</span>`;
@@ -1259,28 +1314,29 @@ function confirmOrder(id){
     body:`<div class="mut" style="margin-bottom:6px">Client : <b>${esc(o.client)}</b></div>${itemsHTML(o)}
     <div class="info">${ic('info','s')}<span>Le stock sera déduit maintenant. La vente sera comptée seulement à la livraison.</span></div>
       ${sh.length?`<div class="warn">${ic('alert','s')}<span>Stock insuffisant : ${sh.map(i=>esc(i.name)).join(', ')}</span></div>`:''}`},()=>{
-    stockMove(o.items,-1);o.status='confirmed';o.confirmedAt=o.updated=Date.now();save();toast(`Commande #${o.no} confirmée — stock réservé`);renderOrders();});
+    stockMove(o.items,-1);o.status='confirmed';o.confirmedAt=o.updated=Date.now();save();webNotify(o,'confirmed');toast(`Commande #${o.no} confirmée — stock réservé`);renderOrders();});
 }
 function deleteOrder(id){
-  const o=db.orders.find(o=>o.id===id);if(!o||o.status==='delivered')return;
+  const o=db.orders.find(o=>o.id===id);if(!o||o.status==='delivered'||o.status==='refused')return;
+  if(o.webId)return refuseOrder(o);
   appConfirm({icon:'trash',title:`Supprimer la commande #${o.no} ?`,yes:'Supprimer',yesCls:'r',
-    body:`<div class="mut" style="margin-bottom:6px">Client : <b>${esc(o.client)}</b></div>${itemsHTML(o)}${o.status==='confirmed'?`<div class="info">${ic('info','s')}<span>Le stock réservé sera remis.</span></div>`:''}`},()=>{
-    if(o.status==='confirmed')stockMove(o.items,+1);
-    db.orders=db.orders.filter(x=>x.id!==id);tomb(id);if($('#oEditId').value===id)resetOrderForm();save();renderOrders();toast('Commande supprimée','warn');});
+    body:`<div class="mut" style="margin-bottom:6px">Client : <b>${esc(o.client)}</b></div>${itemsHTML(o)}${reserved(o)?`<div class="info">${ic('info','s')}<span>Le stock réservé sera remis.</span></div>`:''}`},()=>{
+      if(reserved(o))stockMove(o.items,+1);
+db.orders=db.orders.filter(x=>x.id!==id);tomb(id);if($('#oEditId').value===id)resetOrderForm();save();renderOrders();toast('Commande supprimée','warn');});
 }
 function deliverOrder(id){
-  const o=db.orders.find(o=>o.id===id);if(!o||o.status==='delivered')return;
+  const o=db.orders.find(o=>o.id===id);if(!o||o.status==='delivered'||o.status==='refused')return;
   if($('#oEditId').value===id)return toast("Enregistrez d'abord vos modifications",'warn');
-  const pay=$('#oPay').value,pending=o.status==='pending',sh=pending?shortList(o.items):[];
-  appConfirm({icon:'truck',title:`Marquer la commande #${o.no} comme livrée ?`,yes:'Confirmer la livraison',
+  const pay=o.webPay||$('#oPay').value,pending=o.status==='pending',sh=pending?shortList(o.items):[];
+  appConfirm({icon:'truck',title:o.mode==='pickup'?`Commande #${o.no} remise au client ?`:`Marquer la commande #${o.no} comme livrée ?`,yes:o.mode==='pickup'?'Confirmer la remise':'Confirmer la livraison',
     body:`<div class="mut" style="margin-bottom:6px">Client : <b>${esc(o.client)}</b>${o.phone?' · '+esc(o.phone):''} · Paiement : <b>${esc(pay)}</b></div>${itemsHTML(o)}
     ${sh.length?`<div class="warn">${ic('alert','s')}<span>Stock insuffisant : ${sh.map(i=>esc(i.name)).join(', ')}</span></div>`:''}
     <div class="warn">${ic('lock','s')}<span>La vente sera enregistrée et la commande ne sera <b>plus modifiable</b>.</span></div>`},()=>{
     if(pending)stockMove(o.items,-1); /* si jamais confirmee, on deduit maintenant */
     const tot=orderTotal(o);
     const sale={id:uid(),no:db.settings.nextSale++,date:Date.now(),items:o.items.map(i=>({...i})),total:tot,pay,cancelled:false,orderId:o.id,client:o.client};
-    sale.updated=sale.date;db.sales.push(sale);o.status='delivered';o.deliveredAt=o.updated=Date.now();o.saleId=sale.id;o.pay=pay;
-    save();toast(`Commande #${o.no} livrée — vente #${sale.no} : ${money(tot)}`);renderOrders();});
+    sale.updated=sale.date;db.sales.push(sale);o.status='delivered';o.deliveredAt=o.updated=Date.now();o.saleId=sale.id;o.pay=pay;webNotify(o,'delivered');
+    save();toast(`Commande #${o.no} ${o.mode==='pickup'?'remise':'livrée'} — vente #${sale.no} : ${money(tot)}`);renderOrders();});
 }
 $('#oFilter').onchange=renderOrders;$('#oSearch').oninput=renderOrders;
 function renderOrders(){
@@ -1288,23 +1344,25 @@ function renderOrders(){
   $('#prodList').innerHTML=db.products.map(p=>`<option value="${esc(p.name+' — '+p.code)}">`).join('');
   $('#clientList').innerHTML=[...new Set(db.orders.map(o=>o.client))].map(c=>`<option value="${esc(c)}">`).join('');
   const f=$('#oFilter').value,q=$('#oSearch').value.toLowerCase();
-  const list=db.orders.filter(o=>(f==='all'||(f==='open'?o.status!=='delivered':o.status===f))&&(!q||o.client.toLowerCase().includes(q)||(o.phone||'').includes(q)))
-    .sort((a,b)=>(a.status==='delivered')-(b.status==='delivered')||b.created-a.created);
-  const cnt=s=>db.orders.filter(o=>o.status===s).length;
-  $('#ordList').innerHTML=`<div class="ord-stats"><span>${ic('clock')}${cnt('pending')} en attente</span><span>${ic('check-c')}${cnt('confirmed')} confirmée${cnt('confirmed')>1?'s':''}</span><span>${ic('truck')}${cnt('delivered')} livrée${cnt('delivered')>1?'s':''}</span></div>
+  const fin=o=>o.status==='delivered'||o.status==='refused';
+  const list=db.orders.filter(o=>(f==='all'||(f==='web'?(o.webId&&!fin(o)):f==='open'?!fin(o):o.status===f))&&(!q||o.client.toLowerCase().includes(q)||(o.phone||'').includes(q)||(o.email||'').toLowerCase().includes(q)||(o.ref||'').toLowerCase().includes(q)))
+    .sort((a,b)=>fin(a)-fin(b)||b.created-a.created);
+  const cnt=s=>db.orders.filter(o=>o.status===s).length,cw=db.orders.filter(o=>o.webId&&!fin(o)).length;
+  $('#ordList').innerHTML=`<div class="ord-stats"><span>${ic('clock')}${cnt('pending')} en attente</span><span>${ic('check-c')}${cnt('confirmed')} confirmée${cnt('confirmed')>1?'s':''}</span>${cnt('ready')?`<span>${ic('bell')}${cnt('ready')} prête${cnt('ready')>1?'s':''}</span>`:''}<span>${ic('truck')}${cnt('delivered')} livrée${cnt('delivered')>1?'s':''}</span>${cw?`<span>${ic('globe')}${cw} en ligne en cours</span>`:''}</div>
    <div class="paybox"><span>Paiement à la livraison</span><select id="oPay">${['Comptant','Débit','Crédit','Interac','PayPal','Autre'].map(m=>`<option>${m}</option>`).join('')}</select></div>`+
-   (list.map(o=>{const [lab,cls]=ST[o.status],del=o.status==='delivered';return `<div class="ord ${del?'done':''}">
-    <div class="oh"><div><div class="oc">#${o.no} · ${esc(o.client)}</div>
-      <div class="om"><span>${ic('clock')}${fmtDate(o.created)}</span>${o.phone?`<span>${ic('phone')}${esc(o.phone)}</span>`:''}${del?`<span>${ic('truck')}Livrée le ${fmtDate(o.deliveredAt)} · ${esc(o.pay||'')}</span>`:''}</div></div>
-    <span class="badge ${cls}">${del?ic('lock'):''}${lab}</span></div>
+   (list.map(o=>{const [lab,cls]=ST[o.status],del=o.status==='delivered'||o.status==='refused',pk=o.mode==='pickup';return `<div class="ord ${del?'done':''} ${o.status==='refused'?'refused':''}">
+    <div class="oh"><div><div class="oc">#${o.no} · ${esc(o.client)}${o.webId?` <span class="badge b-web">${ic('globe')}En ligne · ${esc(o.ref)}</span>`:''}</div>
+      <div class="om"><span>${ic('clock')}${fmtDate(o.created)}</span>${o.phone?`<span>${ic('phone')}${esc(o.phone)}</span>`:''}${o.email?`<span>${ic('mail')}${esc(o.email)}</span>`:''}${o.mode?`<span>${ic(o.mode==='delivery'?'pin':'store')}${o.mode==='delivery'?'Livraison'+(o.address?' : '+esc(o.address):''):'Ramassage'}</span>`:''}${o.webPay&&!del?`<span>${ic('receipt')}Paiement : ${esc(o.webPay)}</span>`:''}${o.status==='delivered'?`<span>${ic('truck')}${pk?'Remise':'Livrée'} le ${fmtDate(o.deliveredAt)} · ${esc(o.pay||'')}</span>`:''}</div></div>
+    <span class="badge ${cls}">${o.status==='delivered'?ic('lock'):''}${o.status==='delivered'&&pk?'Remise':lab}</span></div>
     <div class="oi">${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join(' · ')}</div>
     ${o.note?`<div class="on">${ic('note')}<span>${esc(o.note)}</span></div>`:''}
     <div class="of"><b>${money(orderTotal(o))}</b>
     <div class="oa">${del?'<span class="mut">Non modifiable</span>':`
       <button class="b sm" title="Modifier" onclick="editOrder('${o.id}')">${ic('edit','s')}<span class="lbl">Modifier</span></button>
       ${o.status==='pending'?`<button class="b sm" title="Confirmer" onclick="confirmOrder('${o.id}')">${ic('check','s')}<span class="lbl">Confirmer</span></button>`:''}
-      <button class="b sm g" onclick="deliverOrder('${o.id}')">${ic('truck','s')}<span class="lbl">Livrée</span></button>
-      <button class="b sm ic r" title="Supprimer" onclick="deleteOrder('${o.id}')">${ic('trash','s')}</button>`}</div></div></div>`;}).join('')
+        ${pk&&(o.status==='pending'||o.status==='confirmed')?`<button class="b sm" title="Prête pour ramassage" onclick="readyOrder('${o.id}')">${ic('bell','s')}<span class="lbl">Prête</span></button>`:''}
+      <button class="b sm g" onclick="deliverOrder('${o.id}')">${ic(pk?'check-c':'truck','s')}<span class="lbl">${pk?'Remise':'Livrée'}</span></button>
+      <button class="b sm ic r" title="${o.webId?'Refuser':'Supprimer'}" onclick="deleteOrder('${o.id}')">${ic(o.webId?'ban':'trash','s')}</button>`}</div></div></div>`;}).join('')
     ||(db.orders.length?`<div class="empty">${ic('search')}<b>Aucune commande dans cette vue</b></div>`:`<div class="empty">${ic('orders')}<b>Aucune commande</b>Enregistrez les commandes de vos clients ici.<br><button class="b p sm" onclick="newOrder()">${ic('plus','s')}Nouvelle commande</button></div>`));
 }
 /* ===================== Ventes ===================== */
@@ -1355,7 +1413,7 @@ function exportCSV(){
 
 /* ===================== Parametres ===================== */
 function renderParams(){
-  syRender();header();$('#setShop').value=db.settings.shop;$('#setLow').value=db.settings.lowStock;
+  syRender();renderWeb();header();$('#setShop').value=db.settings.shop;$('#setLow').value=db.settings.lowStock;
   const L=db.settings.logo,box=$('#logoBox');box.querySelector('span,img')?.remove();
   box.insertAdjacentHTML('afterbegin',L?`<img src="${L}" alt="">`:`<span>${ic('image')}<br>Ajouter</span>`);$('#logoRm').hidden=!L;
 }
@@ -1500,12 +1558,222 @@ function closeAllSheets(silent){
   if($('#ordFormCard').classList.contains('open'))resetOrderForm();
   closeSheet('moreSheet');closeCart();closeNav();document.body.classList.remove('has-sheet');}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNav();if(e.key==='Escape'&&document.body.classList.contains('has-sheet')&&$('#appModal').style.display!=='flex'&&$('#pinModal').style.display!=='flex'&&$('#cam').style.display!=='flex')closeAllSheets();});
+/* ===================== RELAIS DE TEST (simule le futur relais Google en ligne) ===================== */
+const RELAY_KEY='SSL_TEST_RELAY_v1';
+const RelayTest={
+  read(){try{return JSON.parse(localStorage.getItem(RELAY_KEY))||{};}catch(e){return {};}},
+  write(s){localStorage.setItem(RELAY_KEY,JSON.stringify(s));},
+  st(){const s=this.read();s.cat=s.cat||null;s.orders=s.orders||[];s.mail=s.mail||[];s.seq=s.seq||1000;return s;},
+  money(c){return (c/100).toLocaleString('fr-CA',{style:'currency',currency:'CAD'});},
+  mail(s,o,subject,body){
+    const link=s.clientUrl?`${s.clientUrl}?ref=${encodeURIComponent(o.ref)}&t=${o.tk}`:'';
+    if(link)body+=`\n\nSuivre votre commande :\n${link}`;
+    s.mail.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),to:o.email,subject,body,ts:Date.now()});s.mail=s.mail.slice(0,200);},
+  lines(o){return o.items.map(i=>`  - ${i.name} x ${i.qty} : ${this.money(i.price*i.qty)}`).join('\n')+`\n  Total : ${this.money(o.total)}`;},
+  /* --- appele par l'admin --- */
+  publish(cat){const s=this.st();s.cat=cat;this.write(s);return true;},
+  fetchNew(){return this.st().orders.filter(o=>!o.imported);},
+  ack(ids){const s=this.st();s.orders.forEach(o=>{if(ids.includes(o.id))o.imported=true;});this.write(s);return true;},
+  update(id,p){
+    const s=this.st(),o=s.orders.find(x=>x.id===id);if(!o)return false;
+    const c=s.cat||{},shop=c.shop||'SS Local';
+    const before=JSON.stringify(o.items)+'|'+o.total;if(p.items){o.items=p.items;o.total=p.total;}
+    if(p.pay)o.pay=p.pay;
+    const prev=o.status;
+    if(p.status!=='updated'&&p.status!==prev){o.status=p.status;o.history.push({s:p.status,ts:Date.now()});}
+    const hi=`Bonjour ${o.name},\n\n`,sig=`\n\nMerci,\n${shop}`,where=c.pickupInfo?`\nLieu et heures de ramassage : ${c.pickupInfo}`:'';
+    if(p.status==='confirmed'&&prev!=='confirmed'){
+      let b=hi+`Bonne nouvelle : votre commande ${o.ref} est confirmée.\n\n${this.lines(o)}\n\n`+(o.mode==='delivery'?`Livraison : ${o.address}`:`Ramassage en boutique. Nous vous écrirons dès qu'elle sera prête.`)+`\nPaiement : ${o.pay}`;
+      if(o.pay==='Interac'&&c.interacInfo)b+=`\n\nInstructions Interac : ${c.interacInfo}`;
+      this.mail(s,o,`${shop} – Commande ${o.ref} confirmée`,b+sig);}
+    else if(p.status==='ready'&&prev!=='ready'){
+      let b=hi+`Votre commande ${o.ref} est prête ! Vous pouvez venir la récupérer.${where}\n\n${this.lines(o)}\nPaiement : ${o.pay}`;
+      if(o.pay==='Interac'&&c.interacInfo&&prev==='received')b+=`\n\nInstructions Interac : ${c.interacInfo}`;
+      this.mail(s,o,`${shop} – Commande ${o.ref} prête pour le ramassage`,b+sig);}
+    else if(p.status==='delivered'&&prev!=='delivered')
+      this.mail(s,o,`${shop} – Commande ${o.ref} ${o.mode==='delivery'?'livrée':'remise'}`,hi+`Votre commande ${o.ref} a été ${o.mode==='delivery'?'livrée':'remise'}. Merci de votre confiance !\n\n${this.lines(o)}`+sig);
+    else if(p.status==='refused'&&prev!=='refused')
+      this.mail(s,o,`${shop} – Commande ${o.ref} non acceptée`,hi+`Nous sommes désolés : votre commande ${o.ref} n'a pas pu être acceptée. Aucun paiement ne vous sera demandé.\nN'hésitez pas à répondre à ce courriel pour plus d'informations.`+sig);
+    else if(p.status==='updated'&&JSON.stringify(o.items)+'|'+o.total!==before)
+      {o.history.push({s:'updated',ts:Date.now()});this.mail(s,o,`${shop} – Commande ${o.ref} modifiée`,hi+`Votre commande ${o.ref} a été ajustée par la boutique :\n\n${this.lines(o)}`+sig);}
+    this.write(s);return true;},
+  /* --- appele par la page client --- */
+  catalog(){return this.st().cat;},
+  submit(r){
+    const s=this.st(),c=s.cat,E=m=>({ok:false,err:m});
+    if(!c)return E("La boutique n'est pas encore disponible.");
+    if(!c.open)return E('La boutique en ligne est fermée pour le moment.');
+    if(r.hp)return E('Requête refusée.');
+    if(!(r.elapsed>=3000))return E('Formulaire envoyé trop vite. Réessayez.');
+    const name=String(r.name||'').trim().slice(0,80),email=String(r.email||'').trim().toLowerCase().slice(0,120),phone=String(r.phone||'').trim().slice(0,30);
+    if(name.length<2)return E('Nom invalide.');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return E('Courriel invalide.');
+    if(!r.consent)return E('Le consentement est requis.');
+    const mode=r.mode==='delivery'?'delivery':'pickup';
+    if(mode==='delivery'&&!c.delivery)return E('La livraison n’est pas offerte.');
+    if(mode==='pickup'&&!c.pickup)return E('Le ramassage n’est pas offert.');
+    const address=String(r.address||'').trim().slice(0,200);
+    if(mode==='delivery'&&address.length<6)return E('Adresse de livraison requise.');
+    if(mode==='delivery'&&phone.replace(/\D/g,'').length<10)return E('Téléphone requis pour la livraison.');
+    const pay=r.pay==='Interac'?'Interac':'Comptant';
+    if(pay==='Interac'&&!c.interac||pay==='Comptant'&&!c.cash)return E('Mode de paiement non offert.');
+    const hour=Date.now()-3600e3;
+    if(s.orders.filter(o=>o.email===email&&o.created>hour&&['received','confirmed','ready'].includes(o.status)).length>=3)return E('Trop de commandes en cours pour ce courriel. Réessayez plus tard.');
+    if(!Array.isArray(r.items)||!r.items.length||r.items.length>40)return E('Panier vide.');
+    const items=[];
+    for(const it of r.items){const p=c.products.find(x=>x.id===it.id),q=Math.floor(+it.qty);
+      if(!p)return E('Un produit n’est plus disponible. Actualisez la page.');
+      if(!p.avail||!(q>=1)||q>p.max)return E(`Quantité non disponible : ${p.name}`);
+      items.push({id:p.id,name:p.name,price:p.price,qty:q});}        /* prix recalcules ici */
+    const total=items.reduce((a,i)=>a+i.price*i.qty,0);
+    if(typeof r.url==='string'&&/^(https?:|file:)/.test(r.url))s.clientUrl=r.url.split(/[?#]/)[0].slice(0,300); /* en ligne : adresse fixe */
+    const tk=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+    const ref='W-'+(++s.seq),o={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ref,tk,created:Date.now(),name,email,phone,mode,address:mode==='delivery'?address:'',pay,note:String(r.note||'').trim().slice(0,300),items,total,status:'received',history:[{s:'received',ts:Date.now()}],imported:false};
+    s.orders.push(o);
+      s.mail.unshift({id:Date.now().toString(36)+'s',to:'commandes@ss-local.com (alerte boutique)',subject:`Nouvelle commande ${ref} – ${name} – ${this.money(total)}`,body:`Client : ${name}\nCourriel : ${email}\nTéléphone : ${phone||'-'}\n`+(mode==='delivery'?`Livraison : ${address}`:'Ramassage')+`\nPaiement : ${pay}\n\n${this.lines(o)}`,ts:Date.now()});
+    this.mail(s,o,`${c.shop} – Commande ${ref} reçue`,`Bonjour ${name},\n\nNous avons bien reçu votre commande ${ref}. Elle sera confirmée sous peu.\n\n${this.lines(o)}\n\n`+(mode==='delivery'?`Livraison : ${address}`:'Ramassage en boutique')+`\nPaiement : ${pay}\n\nMerci,\n${c.shop}`);
+    this.write(s);return {ok:true,ref,tk,total,email};},
+  track(ref,key){key=String(key||'').trim().toLowerCase();const o=this.st().orders.find(x=>x.ref.toLowerCase()===String(ref).trim().toLowerCase()&&key&&(x.email===key||x.tk===key));
+    if(!o)return null;return {ref:o.ref,status:o.status,history:o.history,items:o.items,total:o.total,mode:o.mode,pay:o.pay,created:o.created,email:o.email};},
+  mails(){return this.st().mail;}
+};
+async function testMailbox(){
+  let el=document.getElementById('mailBox');
+  if(!el){el=document.createElement('div');el.id='mailBox';document.body.appendChild(el);el.onclick=e=>{if(e.target===el)el.style.display='none';};}
+  let L=[];try{L=RELAY?await RELAY.mails():[];}catch(e){return toast('Relais : '+(e.message||'erreur'),'err');}
+  const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const link=t=>E(t).replace(/((?:https?|file):\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  el.innerHTML=`<div class="mbx"><div class="mbx-h"><b>Courriels envoyés${RELAY===RelayOnline?'':' (simulation)'}</b><button class="b ic" onclick="document.getElementById('mailBox').style.display='none'" aria-label="Fermer">${typeof ic==='function'?ic('x'):'×'}</button></div>
+   <div class="mbx-b">${L.length?L.map(m=>`<details class="mbx-m"><summary><span class="mbx-s">${E(m.subject)}</span><span class="mbx-t">À : ${E(m.to)}${m.st?' · '+E(m.st):''} · ${new Date(m.ts).toLocaleString('fr-CA',{dateStyle:'short',timeStyle:'short'})}</span></summary><pre>${link(m.body)}</pre></details>`).join(''):'<div class="empty"><b>Aucun courriel pour le moment</b></div>'}</div></div>`;
+  el.style.display='flex';const f=el.querySelector('details');if(f)f.open=true;
+}
+
+window.addEventListener('storage',e=>{if(RELAY===RelayTest&&e.key===RELAY_KEY)pullWebOrders();});
+function testSeed(){
+  const L=[['Chips de coco','5,50',10],['Mangues séchées','6,25',8],['Bissap 1 L','7,50',6],['Beurre de karité pur 250 g','8,00',2],['Thiakry','4,00',12],['Arachides grillées','3,50',0]];
+  const col=['#f5e6c8','#ffb347','#9b2335','#e8d9b0','#f3efe6','#c68b59'];
+  L.forEach(([n,pr,q],k)=>{if(db.products.some(p=>p.name===n))return;
+    const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d');x.fillStyle=col[k];x.fillRect(0,0,320,240);
+    x.fillStyle='rgba(0,0,0,.55)';x.font='bold 30px Arial';x.textAlign='center';x.fillText(n.split(' ')[0],160,130);
+    const p={id:uid(),name:n,price:toCents(pr),qty:0,code:genCode(),photo:c.toDataURL('image/jpeg',.7),online:true,created:Date.now(),updated:Date.now()};db.products.push(p);adj(p,q,'creation');});
+  if(!(db.settings.web&&db.settings.web.pickupInfo)){db.settings.web=Object.assign({},WEBDEF,db.settings.web||{},{pickupInfo:'123 rue Principale, Longueuil · lun-ven 17 h à 20 h',interacInfo:'Virement à boutique@exemple.com, réponse : SSLOCAL'});}
+  save();webPublish(true);showTab(document.querySelector('nav button[data-tab].active')?.dataset.tab||'caisse');toast('Produits d\'exemple ajoutés et publiés');}
+function testWipe(){appConfirm({icon:'trash',title:'Tout réinitialiser ?',yes:'Réinitialiser',yesCls:'r',body:'<div class="info"><span>Efface les données de test (admin, commandes en ligne et courriels simulés). Votre vraie base n\'est pas touchée.</span></div>'},()=>{
+  localStorage.removeItem(RELAY_KEY);webLastPub='';db=migrate(null);cart=[];save();showTab('caisse');toast('Données de test effacées','warn');});}
+/* ===================== v15 : boutique en ligne ===================== */
+const WEBDEF={open:true,pickup:true,delivery:true,cash:true,interac:true,interacInfo:'',pickupInfo:'',msg:''};
+const web=()=>Object.assign({},WEBDEF,db.settings.web||{});
+const RKEY_LS='SSL_RELAY_KEY';
+const relayKey=()=>{try{return localStorage.getItem(RKEY_LS)||'';}catch(e){return '';}};
+const RelayOnline={
+  async call(action,data){
+    const r=await fetch(RELAY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,key:relayKey(),...(data||{})})});
+    const j=await r.json();if(j.error)throw new Error(j.error);return j.result;},
+  publish(cat){return this.call('publish',{cat});},
+  fetchNew(){return this.call('fetchNew');},
+  ack(ids){return this.call('ack',{ids});},
+  update(id,p){return this.call('update',{id,p});},
+  mails(){return this.call('mails');},
+  ping(){return this.call('ping');}
+};
+let RELAY=RELAY_URL?RelayOnline:(window.TEST_LOCAL?RelayTest:null);
+/* notifications vers le relais : gardees en file tant qu'elles ne sont pas passees (coupure Internet) */
+const WQ_LS=window.TEST_LOCAL?'SSL_TEST_WEBQ':'SSL_WEBQ';
+const wq=()=>{try{return JSON.parse(localStorage.getItem(WQ_LS))||[];}catch(e){return [];}};
+let wqBusy=false;
+async function flushWebQ(){if(!RELAY||wqBusy)return;wqBusy=true;
+  try{let q=wq();while(q.length){await RELAY.update(q[0].id,q[0].p);q=wq();q.shift();localStorage.setItem(WQ_LS,JSON.stringify(q));}}
+  catch(e){if(String(e.message||'').includes('Clé'))toast('Relais : clé admin refusée (Paramètres)','err');}
+  finally{wqBusy=false;}}
+let webPubT=null,webLastPub='',webPubAt=0;
+function catalogData(){const w=web();return {shop:db.settings.shop,logo:db.settings.logo||null,open:w.open,pickup:w.pickup,delivery:w.delivery,cash:w.cash,interac:w.interac,interacInfo:w.interacInfo,pickupInfo:w.pickupInfo,msg:w.msg,
+  products:db.products.filter(p=>p.online!==false).sort((a,b)=>a.name.localeCompare(b.name,'fr'))
+    .map(p=>({id:p.id,name:p.name,price:p.price,photo:p.photo||null,avail:p.qty>0,max:Math.max(0,Math.min(p.qty,20))}))};}
+function webPublishSoon(){if(!RELAY)return;clearTimeout(webPubT);webPubT=setTimeout(()=>webPublish(false),RELAY===RelayOnline?5000:600);}
+async function webPublish(force){if(!RELAY)return false;const c=catalogData(),k=JSON.stringify(c);if(!force&&k===webLastPub)return true;
+  try{await RELAY.publish({...c,ts:Date.now()});webLastPub=k;webPubAt=Date.now();}catch(e){toast('Publication impossible'+(e&&e.message?' : '+e.message:''),'err');return false;}
+  if(!$('#tab-params').hidden)renderWeb();return true;}
+let webPulling=false;
+async function pullWebOrders(){if(!RELAY||webPulling)return;webPulling=true;
+  try{flushWebQ();const L=await RELAY.fetchNew();if(!L||!L.length)return;const done=[];let n=0;
+    for(const w of L){done.push(w.id);if(db.orders.some(o=>o.webId===w.id))continue;
+      db.orders.push({id:uid(),no:db.settings.nextOrder++,created:w.created,updated:Date.now(),status:'pending',client:w.name,phone:w.phone||'',email:w.email,
+        mode:w.mode,address:w.address||'',webPay:w.pay,note:w.note||'',items:w.items.map(i=>({pid:i.id,name:i.name,code:(getP(i.id)||{}).code||'',price:i.price,qty:i.qty})),
+        webId:w.id,ref:w.ref,source:'web'});n++;}
+    save();await RELAY.ack(done);
+    if(n){beep(true);toast(n>1?`${n} nouvelles commandes en ligne`:'Nouvelle commande en ligne');header();if(!$('#tab-commandes').hidden)renderOrders();}
+  }catch(e){}finally{webPulling=false;}}
+function webNotify(o,status){if(!RELAY||!o.webId)return;
+  const q=wq();q.push({id:o.webId,p:{status,items:o.items.map(i=>({id:i.pid,name:i.name,price:i.price,qty:i.qty})),total:orderTotal(o),pay:o.pay||o.webPay}});
+  localStorage.setItem(WQ_LS,JSON.stringify(q));flushWebQ();}
+function refuseOrder(o){
+  appConfirm({icon:'ban',title:`Refuser la commande #${o.no} ?`,yes:'Refuser la commande',yesCls:'r',
+    body:`<div class="mut" style="margin-bottom:6px">Client : <b>${esc(o.client)}</b>${o.email?' · '+esc(o.email):''}</div>${itemsHTML(o)}
+    <div class="info">${ic('mail','s')}<span>Le client sera averti par courriel.${reserved(o)?' Le stock réservé sera remis.':''}</span></div>`},()=>{
+    if(reserved(o))stockMove(o.items,+1);
+    o.status='refused';o.updated=Date.now();save();webNotify(o,'refused');renderOrders();toast(`Commande #${o.no} refusée`,'warn');});
+}
+const reserved=o=>o.status==='confirmed'||o.status==='ready';
+function readyOrder(id){
+  const o=db.orders.find(o=>o.id===id);if(!o||!(o.status==='pending'||o.status==='confirmed'))return;
+  if($('#oEditId').value===id)return toast("Enregistrez d'abord vos modifications",'warn');
+  const wasPending=o.status==='pending',sh=wasPending?shortList(o.items):[];
+  appConfirm({icon:'bell',title:`Commande #${o.no} prête pour le ramassage ?`,yes:'Prête pour ramassage',yesCls:'p',
+    body:`<div class="mut" style="margin-bottom:6px">Client : <b>${esc(o.client)}</b>${o.email?' · '+esc(o.email):''}</div>${itemsHTML(o)}
+    ${o.webId?`<div class="info">${ic('mail','s')}<span>Le client recevra un courriel l'invitant à venir chercher sa commande.</span></div>`:''}
+    ${wasPending?`<div class="info">${ic('info','s')}<span>La commande sera aussi confirmée et le stock réservé.</span></div>`:''}
+    ${sh.length?`<div class="warn">${ic('alert','s')}<span>Stock insuffisant : ${sh.map(i=>esc(i.name)).join(', ')}</span></div>`:''}`},()=>{
+    if(wasPending){stockMove(o.items,-1);o.confirmedAt=Date.now();}
+    o.status='ready';o.readyAt=o.updated=Date.now();save();webNotify(o,'ready');renderOrders();toast(`Commande #${o.no} prête pour le ramassage`);});
+}
+function renderWeb(){const w=web();$('#wKeyF').hidden=window.TEST_LOCAL&&RELAY!==RelayOnline;$('#wKey').value=relayKey();$('#wUrl').value=RELAY_URL;
+  $('#wOpen').checked=w.open;$('#wPickup').checked=w.pickup;$('#wDelivery').checked=w.delivery;$('#wCash').checked=w.cash;$('#wInterac').checked=w.interac;
+  $('#wInteracInfo').value=w.interacInfo;$('#wPickupInfo').value=w.pickupInfo;$('#wMsg').value=w.msg;
+  const nOn=db.products.filter(p=>p.online!==false).length;
+  $('#wInfo').innerHTML=RELAY?`${nOn} produit${nOn>1?'s':''} visible${nOn>1?'s':''} en ligne · ${webPubAt?'publié '+ago(webPubAt):'pas encore publié'}`
+    :'Boutique en ligne non connectée : entrez l’adresse et la clé du relais ci-dessous.';}
+async function saveRelayKey(){const k=$('#wKey').value.trim(),u=$('#wUrl').value.trim();
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u))return toast('Adresse du relais invalide (doit finir par /exec)','err');
+  if(k.length<20)return toast('Collez la clé ADMIN_KEY complète','warn');
+  let r;try{const res=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ping',key:k})});const j=await res.json();if(j.error)throw new Error(j.error);r=j.result;}
+  catch(e){return toast('Relais : '+(e.message||'connexion impossible'),'err');}
+  const changed=u!==RELAY_URL;localStorage.setItem(RKEY_LS,k);localStorage.setItem('SSL_RELAY_URL',u);
+  toast('Relais OK · courriels : '+(r.mail==='graph'?'Microsoft 365':r.mail==='gmail'?'Gmail':'simulation'));
+  if(changed)return setTimeout(()=>location.reload(),1200);
+  webPublish(true);pullWebOrders();}
+function saveWeb(){
+  const w={open:$('#wOpen').checked,pickup:$('#wPickup').checked,delivery:$('#wDelivery').checked,cash:$('#wCash').checked,interac:$('#wInterac').checked,
+    interacInfo:$('#wInteracInfo').value.trim().slice(0,200),pickupInfo:$('#wPickupInfo').value.trim().slice(0,200),msg:$('#wMsg').value.trim().slice(0,200)};
+  if(!w.pickup&&!w.delivery)return toast('Choisissez au moins un mode de réception','err');
+  if(!w.cash&&!w.interac)return toast('Choisissez au moins un mode de paiement','err');
+  db.settings.web=w;db.settings.updated=Date.now();save();
+  webPublish(true).then(ok=>{if(ok)toast(w.open?'Boutique en ligne publiée':'Boutique en ligne fermée');renderWeb();});
+}
+/* ===================== v15 : glisser la petite barre vers le bas pour fermer ===================== */
+function sheetDrag(el,close){
+  if(!el||el._drag)return;el._drag=1;
+  const hs=[el.querySelector('.grab'),el.querySelector('.sheet-h')].filter(Boolean);
+  const bottom=()=>{const r=el.getBoundingClientRect();return r.bottom>=innerHeight-2&&r.left<=1&&r.width>=innerWidth-2;};
+  const bd=document.getElementById('backdrop');
+  let on=false,y0=0,dy=0,t0=0,pid=null;
+  hs.forEach(h=>{h.style.touchAction='none';
+    h.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,select,textarea,a')||!bottom())return;
+      on=true;y0=e.clientY;dy=0;t0=performance.now();pid=e.pointerId;try{h.setPointerCapture(pid);}catch(_){ }el.style.transition='none';el.classList.add('dragging');});
+    h.addEventListener('pointermove',e=>{if(!on||e.pointerId!==pid)return;dy=Math.max(0,e.clientY-y0);
+      el.style.transform=`translateY(${dy}px)`;if(bd)bd.style.opacity=String(Math.max(0,1-dy/(el.offsetHeight||1)));});
+    const end=()=>{if(!on)return;on=false;el.classList.remove('dragging');const v=dy/Math.max(1,performance.now()-t0);el.style.transition='';if(bd)bd.style.opacity='';
+      if(dy>Math.min(140,el.offsetHeight*.28)||(v>.5&&dy>30)){el.style.transform='translateY(105%)';setTimeout(()=>{el.style.transform='';close();},210);}
+      else el.style.transform='';};
+    h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);});
+}
+
+sheetDrag($('#prodSheet'),resetForm);sheetDrag($('#ordFormCard'),resetOrderForm);sheetDrag($('#moreSheet'),()=>closeSheet('moreSheet'));sheetDrag($('#cartCard'),closeCart);
 /* ===================== Synchronisation Google Drive ===================== */
 const GCID='567331161566-dl677ns9b3cvjlo0lm3to9papvasuonr.apps.googleusercontent.com';
 const GSCOPE='https://www.googleapis.com/auth/drive.file'; /* v12 : acces limite au fichier de l'app, compte SS Local uniquement */
 const GFILE='SSLocal-data.json',GAPI='https://www.googleapis.com/drive/v3',GUPL='https://www.googleapis.com/upload/drive/v3';
 const LOCAL_ONLY=['instant','lastSaleId'];           /* reglages propres a chaque appareil */
-const RANK={pending:0,confirmed:1,delivered:2};
+const RANK={pending:0,confirmed:1,ready:1.5,delivered:2,refused:2};
 let SY={linked:false,fileId:null,version:null,email:'',lastSync:0,token:null,exp:0};
 let syState='off',syDirty=false,syTimer=null,syBusy=false,syAgain=false,tokClient=null,tokPending=null,syErrMsg='';
 
@@ -1649,7 +1917,7 @@ function denyAccount(){                       /* compte etranger : on oublie son
   const keep=SY.linked&&SY.ownerOk;SY.token=null;SY.exp=0;if(!keep){SY.email='';}syPersist();
 }
 const ownerEmail=()=>(db.settings.ownerEmail||'').toLowerCase();
-async function syncConnect(){
+async function syncConnect(){if(window.TEST_LOCAL)return toast('Connexion Google désactivée en mode test','warn');
   if(!navigator.onLine){gateMsg('Pas de connexion Internet.',true);return toast('Connexion Internet requise','err');}
   syBusy=true;setSy('busy');gateMsg('Connexion en cours…');$('#gateBtn').disabled=true;$('#gateCreate').hidden=true;
   try{
@@ -1712,7 +1980,7 @@ function gateShow(msg,err){
 function gateHide(){$('#gate').style.display='none';document.querySelector('header').inert=false;document.querySelector('main').inert=false;}
 const gateOn=()=>$('#gate').style.display==='flex';
 function gateOffline(){if(!SY.linked)return;gateHide();setSy('offline');toast('Mode hors ligne : les ventes seront envoyées au retour d’Internet','warn');}
-async function syncManual(){if(!navigator.onLine)return toast('Pas de connexion Internet','err');
+async function syncManual(){if(window.TEST_LOCAL){pullWebOrders();webPublish(true);return toast('Commandes en ligne vérifiées');}if(!navigator.onLine)return toast('Pas de connexion Internet','err');
   if(!tokenValid())return syncConnect();await syncNow(true);if(syState==='ok')toast('Synchronisé');else if(syState!=='busy')toast(errText({type:syState==='offline'?'offline':syState==='auth'?'auth':'http'}),'err');}
 function syncConnectOrNow(){if(!tokenValid())syncConnect();else syncNow(true);}
 function syPillClick(){if(syState==='auth'||syState==='err')syncConnectOrNow();else showTab('params');}
@@ -1758,7 +2026,10 @@ if(bc)bc.onmessage=async()=>{const r=await load();db=r.d;showTab(document.queryS
   showTab(db.products.length?'caisse':'produits');
   if(store.ok){try{const sv=await store.get('sync');if(sv)SY=Object.assign(SY,JSON.parse(sv));}catch(e){}}
   if(SY.linked){setSy(tokenValid()?'ok':'auth');syncSoon(500);}
-  if(!(SY.linked&&tokenValid()))gateShow(SY.linked&&!navigator.onLine?"Pas d'Internet : vous pouvez continuer hors ligne.":'');
+  $('#testBanner').hidden=!window.TEST_LOCAL;
+  if(RELAY===RelayOnline&&!relayKey())toast('Boutique en ligne : entrez la clé du relais dans Paramètres','warn');
+  if(RELAY){webPublishSoon();pullWebOrders();setInterval(pullWebOrders,20000);}
+  if(!window.TEST_LOCAL&&!(SY.linked&&tokenValid()))gateShow(SY.linked&&!navigator.onLine?"Pas d'Internet : vous pouvez continuer hors ligne.":'');
   if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     try{const reg=await navigator.serviceWorker.register('sw.js');
       const watch=w=>{if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)$('#updBanner').hidden=false;});};
