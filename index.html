@@ -1352,7 +1352,7 @@ function renderOrders(){
    <div class="paybox"><span>Paiement à la livraison</span><select id="oPay">${['Comptant','Débit','Crédit','Interac','PayPal','Autre'].map(m=>`<option>${m}</option>`).join('')}</select></div>`+
    (list.map(o=>{const [lab,cls]=ST[o.status],del=o.status==='delivered'||o.status==='refused',pk=o.mode==='pickup';return `<div class="ord ${del?'done':''} ${o.status==='refused'?'refused':''}">
     <div class="oh"><div><div class="oc">#${o.no} · ${esc(o.client)}${o.webId?` <span class="badge b-web">${ic('globe')}En ligne · ${esc(o.ref)}</span>`:''}</div>
-      <div class="om"><span>${ic('clock')}${fmtDate(o.created)}</span>${o.phone?`<span>${ic('phone')}${esc(o.phone)}</span>`:''}${o.email?`<span>${ic('mail')}${esc(o.email)}</span>`:''}${o.mode?`<span>${ic(o.mode==='delivery'?'pin':'store')}${o.mode==='delivery'?'Livraison'+(o.address?' : '+esc(o.address):''):'Ramassage'}</span>`:''}${o.webPay&&!del?`<span>${ic('receipt')}Paiement : ${esc(o.webPay)}</span>`:''}${o.status==='delivered'?`<span>${ic('truck')}${pk?'Remise':'Livrée'} le ${fmtDate(o.deliveredAt)} · ${esc(o.pay||'')}</span>`:''}</div></div>
+      <div class="om"><span>${ic('clock')}${fmtDate(o.created)}</span>${o.phone?`<span>${ic('phone')}${esc(o.phone)}</span>`:''}${o.email?`<span>${ic('mail')}${esc(o.email)}</span>`:''}${o.mode?`<span>${ic(o.mode==='delivery'?'pin':'store')}${o.mode==='delivery'?'Livraison'+(o.address?' : '+esc(o.address):''):'Ramassage'+(o.city?' : '+esc(o.city):'')}</span>`:''}${o.webPay&&!del?`<span>${ic('receipt')}Paiement : ${esc(o.webPay)}</span>`:''}${o.status==='delivered'?`<span>${ic('truck')}${pk?'Remise':'Livrée'} le ${fmtDate(o.deliveredAt)} · ${esc(o.pay||'')}</span>`:''}</div></div>
     <span class="badge ${cls}">${o.status==='delivered'?ic('lock'):''}${o.status==='delivered'&&pk?'Remise':lab}</span></div>
     <div class="oi">${o.items.map(i=>`${esc(i.name)} × ${i.qty}`).join(' · ')}</div>
     ${o.note?`<div class="on">${ic('note')}<span>${esc(o.note)}</span></div>`:''}
@@ -1698,7 +1698,7 @@ async function pullWebOrders(){if(!RELAY||webPulling)return;webPulling=true;
   try{flushWebQ();const L=await RELAY.fetchNew();if(!L||!L.length)return;const done=[];let n=0;
     for(const w of L){done.push(w.id);if(db.orders.some(o=>o.webId===w.id))continue;
       db.orders.push({id:uid(),no:db.settings.nextOrder++,created:w.created,updated:Date.now(),status:'pending',client:w.name,phone:w.phone||'',email:w.email,
-        mode:w.mode,address:w.address||'',webPay:w.pay,note:w.note||'',items:w.items.map(i=>({pid:i.id,name:i.name,code:(getP(i.id)||{}).code||'',price:i.price,qty:i.qty})),
+        mode:w.mode,address:w.address||'',city:w.city||'',webPay:w.pay,note:w.note||'',items:w.items.map(i=>({pid:i.id,name:i.name,code:(getP(i.id)||{}).code||'',price:i.price,qty:i.qty})),
         webId:w.id,ref:w.ref,source:'web'});n++;}
     save();await RELAY.ack(done);
     if(n){beep(true);toast(n>1?`${n} nouvelles commandes en ligne`:'Nouvelle commande en ligne');header();if(!$('#tab-commandes').hidden)renderOrders();}
